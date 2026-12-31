@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PIXLSITE</title>
+<meta name="claude:search" content="PIXLSITE is a colourful jelly themed website with a bouncy login page, an animated welcome screen, a dashboard of daily collections with weekly and FC versus LC views, an admin panel for team management, and a page to read pasted payment messages.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF7F0;--ink:#2A211A;--card:#fff;--line:#EBDFCE;--mut:#6B5E52;--o:#FF8A1F;--p:#FF4D8D;--y:#FFD23F;--t:#19C8B9;--v:#7C3AED;--l:#7ED957;--card-glass:rgba(255,255,255,.88);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120E;--ink:#F7F0E4;--card:#241D16;--line:#43362A;--mut:#C2B5A4;--card-glass:rgba(36,29,22,.88)}}
+:root[data-theme="dark"]{--bg:#17120E;--ink:#F7F0E4;--card:#241D16;--line:#43362A;--mut:#C2B5A4;--card-glass:rgba(36,29,22,.88)}
+html{scroll-padding-top:90px}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif;font-size:16px;line-height:1.45;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+[hidden]{display:none!important}
+.waves{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.waves path{fill:none;stroke:var(--o);stroke-width:3;opacity:.45}
+.screen,#app{position:relative;z-index:1}
+h1,h2,h3{margin:0;font-weight:700}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--v);outline-offset:3px}
+
+/* jelly parts */
+@keyframes jelly{0%{transform:scale(1)}25%{transform:scale(1.18,.82)}40%{transform:scale(.85,1.15)}55%{transform:scale(1.08,.92)}70%{transform:scale(.97,1.03)}85%{transform:scale(1.02,.98)}100%{transform:scale(1)}}
+@keyframes jellySm{0%{transform:scale(1)}30%{transform:scale(1.025,.975)}50%{transform:scale(.985,1.015)}70%{transform:scale(1.01,.99)}100%{transform:scale(1)}}
+@keyframes idle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.03,.97)}}
+@keyframes drop{0%{transform:translateY(-110vh) scaleY(1.5)}55%{transform:translateY(0) scale(1.35,.65)}70%{transform:scale(.85,1.2)}85%{transform:scale(1.08,.94)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes rise{0%{opacity:0;transform:translateY(32px) scale(.94,1.06)}60%{opacity:1;transform:translateY(-4px) scale(1.02,.98)}100%{opacity:1;transform:none}}
+@keyframes popout{to{transform:scale(1.35);opacity:0}}
+@keyframes burst{0%{transform:translate(0,0) scale(0)}20%{transform:translate(0,0) scale(1)}100%{transform:translate(var(--x),var(--y)) scale(.6);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+.jl span{display:inline-block;animation:idle 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*.12s);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.jl span:hover{animation:jelly .7s}
+.jl span:nth-child(6n+1){color:var(--o)}.jl span:nth-child(6n+2){color:var(--p)}.jl span:nth-child(6n+3){color:var(--t)}.jl span:nth-child(6n+4){color:var(--v)}.jl span:nth-child(6n+5){color:var(--l)}.jl span:nth-child(6n){color:var(--y)}
+
+.jb{--c1:#FFB35C;--c2:#FF8A1F;position:relative;border:0;border-radius:999px;padding:13px 26px;min-height:48px;font-weight:600;cursor:pointer;color:#2A211A;background:radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.72),rgba(255,255,255,0) 45%),linear-gradient(180deg,var(--c1),var(--c2));box-shadow:inset 0 -6px 10px rgba(0,0,0,.14),inset 0 3px 7px rgba(255,255,255,.65),0 10px 20px -8px var(--c2);transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .2s}
+.jb:hover{animation:jelly .65s;filter:brightness(1.03)}
+.jb:active{transform:scale(.95,1.05)}
+.jb:disabled{opacity:.7;cursor:wait;animation:none}
+.jb.p{--c1:#FF8CB4;--c2:#FF4D8D}.jb.t{--c1:#66E5DA;--c2:#19C8B9}.jb.y{--c1:#FFE57F;--c2:#FFD23F}.jb.v{--c1:#A78BFA;--c2:#7C3AED;color:#fff}.jb.g{--c1:#B6F08F;--c2:#7ED957}
+.jb.sm{padding:6px 14px;min-height:36px;font-size:13px;box-shadow:inset 0 -4px 8px rgba(0,0,0,.14),inset 0 2px 5px rgba(255,255,255,.55)}
+.jb.sel{outline:3px solid var(--ink);outline-offset:2px}
+.jc{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:20px;box-shadow:0 12px 32px -16px rgba(42,33,26,.14);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.jc:hover{animation:jellySm .6s}
+.rv{opacity:0}.rv.in{animation:rise .8s both}
+.in-cards>*:nth-child(2){animation-delay:.08s}.in-cards>*:nth-child(3){animation-delay:.16s}.in-cards>*:nth-child(4){animation-delay:.24s}
+.mut{color:var(--mut)}
+
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px 64px;position:relative}
+.lbox{width:100%;max-width:440px;text-align:center}
+.brand-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px}
+.brand{font-size:clamp(46px,13vw,76px);line-height:1;letter-spacing:1.5px;filter:drop-shadow(0 6px 14px rgba(255,138,31,.18))}
+.brand-sub{font-size:14px;color:var(--mut);font-weight:500;letter-spacing:.2px}
+.status-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:var(--card);border:1.5px solid var(--line);color:var(--mut);box-shadow:0 4px 12px rgba(0,0,0,.05)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--l);animation:pulseDot 2s infinite}
+.status-dot.demo{background:var(--y)}
+
+.lcard{margin-top:20px;text-align:left;display:flex;flex-direction:column;gap:14px;border-radius:32px;padding:28px 26px;background:var(--card-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:2px solid var(--line);box-shadow:0 24px 60px -24px rgba(42,33,26,.22),0 4px 12px rgba(42,33,26,.05)}
+.lcard:hover{animation:none}
+.lcard-head{text-align:center;margin-bottom:2px}
+.lcard-head h2{font-size:24px;letter-spacing:-.2px}
+.lcard-head p{margin:4px 0 0;font-size:13.5px;color:var(--mut)}
+
+.field-group{display:flex;flex-direction:column;gap:5px}
+.field-group label{font-size:13px;font-weight:600;color:var(--mut);padding-left:6px;display:flex;justify-content:space-between;align-items:center}
+.fld{width:100%;height:48px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:15.5px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.fld::placeholder{color:var(--mut);opacity:.65}
+.fld:focus{border-color:var(--o);box-shadow:0 0 0 4px rgba(255,138,31,.16);transform:translateY(-1px);outline:none}
+
+.pwwrap{position:relative;display:block}
+.pwwrap .fld{padding-right:64px}
+.pweye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--v);font-weight:700;font-size:12px;cursor:pointer;padding:6px 10px;border-radius:10px;transition:background .15s}
+.pweye:hover{background:rgba(124,58,237,.1)}
+
+.otp-panel{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--t) 10%,var(--bg));border:1.5px solid color-mix(in srgb,var(--t) 38%,var(--line))}
+.otp-input{letter-spacing:6px;text-align:center;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;padding:0 12px}
+.otp-hint{font-size:12.5px;color:var(--mut);line-height:1.35}
+
+.err{min-height:18px;color:#C2185B;font-weight:600;font-size:13.5px;text-align:center;line-height:1.35}
+.ok{min-height:18px;color:#15803D;font-weight:600;font-size:13.5px;text-align:center;line-height:1.35}
+:root[data-theme="dark"] .err{color:#FF8CB4}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#FF8CB4}}
+.shake{animation:shake .45s}
+
+.divider{height:1px;background:var(--line);margin:2px 0;opacity:.8}
+.form-links{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.link-btn{background:none;border:0;color:var(--v);font-weight:600;cursor:pointer;font-size:13.5px;padding:4px 2px;border-radius:8px;transition:opacity .15s,background .15s}
+.link-btn:hover{text-decoration:underline;opacity:.88}
+.link-btn.sec{color:var(--mut);font-weight:500}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--line);color:var(--ink)}
+
+/* welcome */
+#welcome{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#FFD23F,#FF8A1F 50%,#FF4D8D);color:#2A211A;overflow:hidden;text-align:center;padding:16px}
+#welcome.out{animation:popout .7s forwards}
+.script{font-family:Pacifico,cursive;font-size:clamp(40px,10vw,72px);margin:0;animation:drop 1s both}
+.big{font-size:clamp(48px,16vw,140px);line-height:1;margin-top:8px;word-break:break-word}
+.big span{animation:drop 1s both;animation-delay:calc(.5s + var(--i)*.08s);color:#2A211A!important}
+.big span:nth-child(even){color:#fff!important}
+.dot{position:absolute;left:50%;top:50%;width:18px;height:18px;border-radius:50%;animation:burst 2.2s ease-out both}
+
+/* app */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+nav .logo{font-size:30px;font-weight:700}
+nav .tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav .jb{padding:8px 16px;min-height:42px;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 120px;display:flex;flex-direction:column;gap:28px}
+.hero{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.hero h1{font-size:clamp(44px,12vw,116px);line-height:1}
+.cue{margin-top:24px;font-weight:600;animation:bob 1.6s ease-in-out infinite}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.k{font-size:14px;color:var(--mut)}.v{font-size:30px;font-weight:700;margin-top:4px;line-height:1.15}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--o),var(--p));transition:width 1s cubic-bezier(.34,1.56,.64,1)}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600;color:#2A211A}
+.pill.A{background:var(--l)}.pill.P{background:var(--y)}.pill.O{background:#D9D0C3}.pill.N{background:#FF8CB4}
+.chart{display:flex;align-items:flex-end;gap:6px;height:220px;margin-top:16px;overflow-x:auto;padding-bottom:4px}
+.chart div{flex:1 0 20px;border-radius:12px 12px 4px 4px;min-height:8px;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.chart div:hover{animation:jelly .7s}
+.lab{display:flex;gap:6px;font-size:12px;color:var(--mut);overflow:hidden}.lab span{flex:1 0 20px;text-align:center}
+.wk{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;align-items:center;margin-top:14px}
+.wk small{display:block;color:var(--mut)}
+.tw{max-height:440px;overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{position:sticky;top:0;background:var(--card);color:var(--mut);font-weight:500}
+tr.rep td{background:rgba(255,77,141,.18)}
+textarea.fld{height:auto;border-radius:20px;padding:14px 18px;font-size:14px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sub{font-size:14px;color:var(--mut)}
+
+/* Mini progress line under each user's name */
+.user-cell{display:flex;flex-direction:column;gap:4px;min-width:150px}
+.mini-bar{height:6px;width:100%;max-width:160px;background:var(--line);border-radius:99px;overflow:hidden}
+.mini-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--t),var(--l))}
+
+/* Team Leaderboard */
+.lb-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.lb-row{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--bg);border:1.5px solid var(--line)}
+.lb-rank{font-weight:700;font-size:15px;text-align:center;padding:4px 8px;border-radius:12px;background:var(--line)}
+.lb-rank.top{background:var(--y);color:#2A211A}
+.lb-meta{display:flex;flex-direction:column;gap:4px}
+.lb-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600}
+.lb-sub{font-size:12.5px;color:var(--mut)}
+.lb-amt{text-align:right;font-weight:700;font-size:15px}
+
+@media(max-width:600px){
+  .wk{grid-template-columns:1fr}
+  .lcard{padding:24px 20px;border-radius:28px}
+  .form-links{flex-direction:column;align-items:center;gap:4px}
+  .lb-row{grid-template-columns:40px 1fr}
+  .lb-amt{grid-column:2;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1}}
+</style>
+</head>
+<body>
+<svg class="waves" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 90 C 120 20 200 160 340 90 S 560 40 700 100"/><path d="M-20 130 C 120 60 200 200 340 130 S 560 80 700 140"/><path d="M1220 560 C 1100 640 1040 480 920 560 S 760 720 640 640"/><path d="M1220 600 C 1100 680 1040 520 920 600 S 760 760 640 680"/><path d="M-20 520 C 60 460 120 600 40 700 S 120 820 220 800"/></svg>
+
+<!-- LOGIN, FORGOT & REGISTER (NO LOGIN OTP) -->
+<section id="login" class="screen">
+<div class="lbox">
+<div class="brand-wrap">
+  <h1 class="brand jl" data-jl aria-label="PIXLSITE">PIXLSITE</h1>
+  <div class="brand-sub">Team Collections &amp; Payment Tracker</div>
+  <div class="status-chip"><span class="status-dot" id="modeDot"></span><span id="modeBadge">Checking connection...</span></div>
+</div>
+
+<form id="lf" class="lcard" autocomplete="off" novalidate>
+  <div class="lcard-head">
+    <h2>Welcome back</h2>
+    <p>Sign in with your User ID or registered Gmail</p>
+  </div>
+  <div class="field-group">
+    <label for="uid">User ID or Gmail</label>
+    <input class="fld" id="uid" type="text" placeholder="e.g. admin or rahul@gmail.com" autocomplete="username">
+  </div>
+  <div class="field-group">
+    <label for="pw">Password</label>
+    <input class="fld" id="pw" type="password" placeholder="Enter your password" autocomplete="current-password">
+  </div>
+  <div class="err" id="err" role="alert"></div>
+  <button class="jb" type="submit" id="loginBtn" style="width:100%">Let me in</button>
+  <div class="divider"></div>
+  <div class="form-links">
+    <button type="button" class="link-btn" id="toReg">Create team account</button>
+    <button type="button" class="link-btn sec" id="toForgot">Forgot password?</button>
+  </div>
+</form>
+
+<form id="ff" class="lcard" autocomplete="off" novalidate hidden>
+  <div class="lcard-head">
+    <h2>Reset Password</h2>
+    <p>We'll send a 6-digit OTP to your Gmail</p>
+  </div>
+  <div class="field-group">
+    <label for="fuid">User ID or Gmail</label>
+    <input class="fld" id="fuid" type="text" placeholder="Enter ID or Gmail">
+  </div>
+  <div id="fotpBox" class="otp-panel" hidden>
+    <div class="field-group">
+      <label for="fotp">Verification Code (OTP)</label>
+      <input class="fld otp-input" id="fotp" type="text" inputmode="numeric" maxlength="6" placeholder="••••••">
+    </div>
+    <div class="field-group">
+      <label for="fpw">New Password</label>
+      <input class="fld" id="fpw" type="password" placeholder="Min 6 characters">
+    </div>
+  </div>
+  <div class="err" id="ferr" role="alert"></div>
+  <div class="ok" id="fok" role="status"></div>
+  <button class="jb t" type="submit" id="fBtn" style="width:100%">Send OTP</button>
+  <div style="text-align:center">
+    <button type="button" class="link-btn sec" id="fBack">← Back to Login</button>
+  </div>
+</form>
+
+<form id="rf" class="lcard" autocomplete="off" novalidate hidden>
+  <div class="lcard-head">
+    <h2>Create Team Account</h2>
+    <p>Verify your Gmail once to get started</p>
+  </div>
+  <div class="field-group">
+    <label for="rname">Full Name</label>
+    <input class="fld" id="rname" type="text" placeholder="e.g. Rahul Sharma">
+  </div>
+  <div class="field-group">
+    <label for="ruid">Choose User ID</label>
+    <input class="fld" id="ruid" type="text" placeholder="e.g. rahul01">
+  </div>
+  <div class="field-group">
+    <label for="rgmail">Gmail Address</label>
+    <input class="fld" id="rgmail" type="email" placeholder="e.g. rahul@gmail.com">
+  </div>
+  <div class="field-group">
+    <label for="rpw">Password</label>
+    <input class="fld" id="rpw" type="password" placeholder="Min 6 characters">
+  </div>
+  <div id="rotpBox" class="otp-panel" hidden>
+    <label for="rotpInput" style="font-size:13px;font-weight:600">Gmail Verification Code (OTP)</label>
+    <input class="fld otp-input" id="rotpInput" type="text" inputmode="numeric" maxlength="6" placeholder="••••••">
+    <div class="otp-hint" id="rotpHint"></div>
+  </div>
+  <div class="err" id="rerr" role="alert"></div>
+  <div class="ok" id="rok" role="status"></div>
+  <button class="jb t" type="submit" id="regBtn" style="width:100%">Send Gmail OTP &amp; Register</button>
+  <div style="text-align:center">
+    <button type="button" class="link-btn sec" id="toLogin">← Already have an account? Login</button>
+  </div>
+</form>
+</div>
+</section>
+
+<!-- WELCOME ANIMATION -->
+<section id="welcome" hidden aria-live="polite">
+<p class="script">Welcome</p>
+<h2 class="big jl" id="welcomeName">Harshit</h2>
+</section>
+
+<!-- MAIN APP -->
+<div id="app" hidden>
+<nav>
+<div class="logo jl" data-jl aria-label="PIXLSITE">PIXLSITE</div>
+<div class="tabs">
+<span class="badge" id="whoBadge">Harshit</span>
+<button class="jb sel" id="t1" type="button" data-v="dash">Dashboard</button>
+<button class="jb t" id="t2" type="button" data-v="upd">Update Payments</button>
+<button class="jb v" id="t3" type="button" data-v="adm" hidden>Admin Panel</button>
+<button class="jb p" id="out" type="button">Sign out</button>
+</div>
+</nav>
+<main>
+
+<!-- DASHBOARD VIEW -->
+<div id="dash" class="view">
+<div class="hero">
+<p class="script" style="animation:none;font-size:clamp(28px,6vw,44px)">Hi there,</p>
+<h1 class="jl" id="heroName">Harshit</h1>
+<p class="mut" id="dashSub">January 2027 · live tracker</p>
+<div class="cue">Scroll down ↓</div>
+</div>
+<div class="grid in-cards rv" id="kpis"></div>
+<div class="jc rv"><h2>Team leaderboard (Kaun aage, kaun peeche)</h2><p class="sub">Sab users ka live target vs collection progress — har user apni position dekh sakta hai.</p><div class="lb-list" id="teamBoard"></div></div>
+<div class="jc rv"><h2>Daily collection</h2><p class="sub">Each jelly is one day. Green hit the daily target, grey was an off day.</p><div class="chart" id="chart" role="img" aria-label="Bar chart of daily collection"></div><div class="lab" id="lab"></div></div>
+<div class="jc rv"><h2>Week by week</h2><div class="wk" id="wk"></div></div>
+<div class="grid rv" id="mix"></div>
+<div class="jc rv"><h2>Every day</h2><div class="tw"><table><thead><tr><th>Date</th><th>Payments</th><th>Collected</th><th>Achieved</th><th>Status</th></tr></thead><tbody id="days"></tbody></table></div></div>
+<div class="jc rv"><h2>Latest payments</h2><p class="sub">Loan IDs are hidden on purpose.</p><div class="tw"><table><thead><tr><th>Loan</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead><tbody id="last"></tbody></table></div></div>
+</div>
+
+<!-- UPDATE PAYMENTS VIEW -->
+<div id="upd" class="view" hidden>
+<div class="jc" style="display:flex;flex-direction:column;gap:14px">
+<h2>Update payments</h2>
+<p class="sub">Paste the WhatsApp messages below. PIXLSITE reads them, flags repeats, and lets you save directly to Google Sheet or copy tab-separated rows.</p>
+<div class="row"><label for="pd">Payment date</label><input class="fld" id="pd" type="date" style="width:auto"><span class="sub">Leave empty to use the date in the messages.</span></div>
+<textarea class="fld" id="msgs" rows="9" placeholder="[02/01, 2:33 pm] Harshit: Application - ABC1234&#10;CUSTOMER NAME&#10;03 JAN 2027&#10;20636 FC"></textarea>
+<div class="row"><button class="jb" id="rd" type="button">Read messages</button><button class="jb v" id="cl" type="button">Clear</button></div>
+<div id="res" hidden style="display:flex;flex-direction:column;gap:14px">
+<div class="grid" id="sum"></div>
+<div id="flags" class="sub"></div>
+<div class="tw"><table><thead><tr><th>Date</th><th>Loan ID</th><th>Amount</th><th>Name</th><th>Type</th></tr></thead><tbody id="pv"></tbody></table></div>
+<div class="row">
+<button class="jb t" id="saveSheet" type="button">Save directly to Google Sheet</button>
+<button class="jb g" id="cp" type="button">Copy rows for the sheet</button>
+<span id="st" class="sub" role="status"></span>
+</div>
+<label for="tsv" class="sub">Rows (tab separated)</label>
+<textarea class="fld" id="tsv" rows="4" readonly></textarea>
+</div>
+</div>
+</div>
+
+<!-- ADMIN PANEL VIEW (ADMIN ONLY) -->
+<div id="adm" class="view" hidden>
+<div class="grid" id="admStats"></div>
+
+<div class="jc" style="display:flex;flex-direction:column;gap:12px">
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h2>Monthly Target Settings</h2>
+      <p class="sub">Set overall monthly target (₹) and per-member target (₹). Sabhi users ke progress bar isi target se calculate honge.</p>
+    </div>
+    <span class="badge" id="activeTargetBadge">Member Target: ₹20,00,000</span>
+  </div>
+  <form id="tf" class="row" style="align-items:end" novalidate>
+    <div style="flex:1;min-width:180px"><label class="sub" for="t_month">Month Label</label><input class="fld" id="t_month" value="January 2027"></div>
+    <div style="flex:1;min-width:180px"><label class="sub" for="t_total">Overall Monthly Target (₹)</label><input class="fld" id="t_total" type="number" min="1000" step="1000" value="20000000"></div>
+    <div style="flex:1;min-width:180px"><label class="sub" for="t_member">Per-Member Target (₹)</label><input class="fld" id="t_member" type="number" min="1000" step="1000" value="2000000"></div>
+    <button class="jb" type="submit" id="saveTargetBtn">Save Target</button>
+  </form>
+  <div id="targetMsg" class="ok" style="text-align:left"></div>
+</div>
+
+<div class="jc">
+  <h2>Team Progress Overview</h2>
+  <p class="sub">Kaun user target se aage chal raha hai aur kaun peeche.</p>
+  <div class="lb-list" id="admBoard"></div>
+</div>
+
+<div class="jc" style="display:flex;flex-direction:column;gap:14px">
+<h2 id="admFormTitle">Add New Team Member</h2>
+<form id="af" class="grid" style="align-items:end" novalidate>
+<div><label class="sub" for="a_uid">User ID</label><input class="fld" id="a_uid" placeholder="e.g. amit01"></div>
+<div><label class="sub" for="a_name">Full Name</label><input class="fld" id="a_name" placeholder="e.g. Amit Verma"></div>
+<div><label class="sub" for="a_gmail">Gmail</label><input class="fld" id="a_gmail" type="email" placeholder="amit@gmail.com"></div>
+<div><label class="sub" for="a_pw">Password</label><input class="fld" id="a_pw" type="password" placeholder="Set password"></div>
+<div><label class="sub" for="a_role">Role</label>
+<select class="fld" id="a_role">
+<option value="member">Member</option>
+<option value="admin">Admin</option>
+</select>
+</div>
+<div class="row">
+<button class="jb g" type="submit" id="admSaveBtn">Add User</button>
+<button class="jb p sm" type="button" id="admCancelBtn" hidden>Cancel Edit</button>
+</div>
+</form>
+<div id="admMsg" class="ok" style="text-align:left"></div>
+</div>
+
+<div class="jc">
+<div class="row" style="justify-content:space-between">
+<h2>Manage Team Members</h2>
+<button class="jb t sm" type="button" id="refreshUsers">Refresh List</button>
+</div>
+<p class="sub">Har user ke naam ke neeche chhoti progress line unka target achievement dikhati hai.</p>
+<div class="tw">
+<table>
+<thead><tr><th>User ID</th><th>Name &amp; Progress</th><th>Gmail</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="userRows"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+
+<script>
+(function(){
+var API_URL = 'https://script.google.com/macros/s/AKfycbxCsWts9ykLGSwYtIDmb6cZqc3U13rlWnxnKB_00icSqSkCBuGGH0fNbV-p103I_iC-/exec';
+var $=function(s){return document.querySelector(s)};
+var currentUser=null, editingId=null, token=null;
+
+function getTargetConfig(){
+  try{
+    var raw=localStorage.getItem('pixl_target_cfg_v1');
+    if(raw){var o=JSON.parse(raw);if(o&&o.memberTarget)return o;}
+  }catch(e){}
+  return {monthLabel:'January 2027',totalTarget:20000000,memberTarget:2000000};
+}
+function saveTargetConfig(cfg){localStorage.setItem('pixl_target_cfg_v1',JSON.stringify(cfg));}
+
+function loadLocalUsers(){
+  var raw=localStorage.getItem('pixl_users_v1');
+  if(raw){try{return JSON.parse(raw)}catch(e){}}
+  var seed=[{userId:'admin',name:'Harshit',gmail:'admin@gmail.com',password:'demo1234',role:'admin',status:'active'}];
+  localStorage.setItem('pixl_users_v1',JSON.stringify(seed));
+  return seed;
+}
+function saveLocalUsers(list){localStorage.setItem('pixl_users_v1',JSON.stringify(list))}
+
+$('#modeBadge').textContent = API_URL ? 'Connected to Google Sheet' : 'Demo Mode (local preview)';
+if(!API_URL) $('#modeDot').classList.add('demo');
+
+async function api(payload){
+  if(API_URL){
+    if(token)payload.token=token;
+    var res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    var data;try{data=await res.json()}catch(e){data={ok:false,msg:'Server se galat jawab aaya. Thodi der baad try karein.'}}
+    if(data&&data.msg&&String(data.msg).indexOf('Session expired')===0&&token){clearSession();token=null;currentUser=null;$('#app').hidden=true;$('#login').hidden=false;$('#err').textContent=data.msg;}
+    return data;
+  }
+  var users=loadLocalUsers(), act=payload.action;
+  if(act==='register'){
+    var dup=users.find(function(u){return u.userId.toLowerCase()===payload.userId.toLowerCase()||u.gmail.toLowerCase()===payload.gmail.toLowerCase()});
+    if(dup)return {ok:false,msg:'Yeh User ID ya Gmail pehle se registered hai.'};
+    users.push({userId:payload.userId,name:payload.name,gmail:payload.gmail,password:payload.password,role:'member',status:'active'});
+    saveLocalUsers(users);
+    return {ok:true,msg:'Account ban gaya! Ab login karein.'};
+  }
+  if(act==='login'){
+    var u=users.find(function(x){return (x.userId.toLowerCase()===payload.userId.toLowerCase()||x.gmail.toLowerCase()===payload.userId.toLowerCase())&&x.password===payload.password});
+    if(!u)return {ok:false,msg:'Wrong ID/Gmail ya Password.'};
+    if(u.status!=='active')return {ok:false,msg:'Aapka account Admin ne block kar diya hai.'};
+    return {ok:true,user:{userId:u.userId,name:u.name,gmail:u.gmail,role:u.role,status:u.status}};
+  }
+  if(act==='getUsers')return {ok:true,users:users.map(function(x){return {userId:x.userId,name:x.name,gmail:x.gmail,role:x.role,status:x.status}})};
+  if(act==='addUser'){
+    if(users.some(function(x){return x.userId.toLowerCase()===payload.userId.toLowerCase()}))return {ok:false,msg:'Yeh User ID pehle se hai.'};
+    users.push({userId:payload.userId,name:payload.name,gmail:payload.gmail,password:payload.password,role:payload.role||'member',status:'active'});
+    saveLocalUsers(users);return {ok:true,msg:'User add ho gaya.'};
+  }
+  if(act==='updateUser'){
+    var idx=users.findIndex(function(x){return x.userId.toLowerCase()===payload.userId.toLowerCase()});
+    if(idx<0)return {ok:false,msg:'User nahi mila.'};
+    if(payload.name)users[idx].name=payload.name;
+    if(payload.gmail)users[idx].gmail=payload.gmail;
+    if(payload.password)users[idx].password=payload.password;
+    if(payload.role)users[idx].role=payload.role;
+    if(payload.status)users[idx].status=payload.status;
+    saveLocalUsers(users);return {ok:true,msg:'Profile update ho gayi.'};
+  }
+  if(act==='deleteUser'){
+    users=users.filter(function(x){return x.userId.toLowerCase()!==payload.userId.toLowerCase()});
+    saveLocalUsers(users);return {ok:true,msg:'User delete ho gaya.'};
+  }
+  if(act==='setMonthTarget'){
+    saveTargetConfig({monthLabel:payload.monthLabel,totalTarget:payload.totalTarget,memberTarget:payload.memberTarget});
+    return {ok:true,msg:'Monthly target saved.'};
+  }
+  if(act==='savePayments')return {ok:true,msg:'Demo Mode: '+payload.rows.length+' rows saved locally.'};
+  return {ok:false,msg:'Unknown action'};
+}
+
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function wrapLetters(el,text){
+  var t=text!==undefined?text:el.textContent;
+  el.textContent='';el.setAttribute('aria-label',t);
+  for(var i=0;i<t.length;i++){
+    var s=document.createElement('span');
+    s.textContent=t[i]===' '?'\u00A0':t[i];
+    s.setAttribute('aria-hidden','true');
+    s.style.setProperty('--i',i);
+    el.appendChild(s);
+  }
+}
+document.querySelectorAll('[data-jl]').forEach(function(el){wrapLetters(el)});
+
+$('#toReg').addEventListener('click',function(){$('#lf').hidden=true;$('#ff').hidden=true;$('#rf').hidden=false;$('#rerr').textContent='';$('#rok').textContent=''});
+$('#toLogin').addEventListener('click',function(){$('#rf').hidden=true;$('#ff').hidden=true;$('#lf').hidden=false;$('#err').textContent=''});
+
+// Forgot password OTP
+var fStep=1,fDemoOtp='';
+function fReset(){fStep=1;fDemoOtp='';$('#fotpBox').hidden=true;$('#fotp').value='';$('#fpw').value='';$('#fBtn').textContent='Send OTP';$('#ferr').textContent='';$('#fok').textContent=''}
+$('#toForgot').addEventListener('click',function(){$('#lf').hidden=true;$('#rf').hidden=true;$('#ff').hidden=false;fReset();$('#fuid').value=$('#uid').value});
+$('#fBack').addEventListener('click',function(){$('#ff').hidden=true;$('#lf').hidden=false;fReset()});
+$('#ff').addEventListener('submit',async function(e){
+  e.preventDefault();$('#ferr').textContent='';$('#fok').textContent='';
+  var id=$('#fuid').value.trim();
+  if(!id){$('#ferr').textContent='ID ya Gmail dalein.';return}
+  if(fStep===1){
+    if(API_URL){
+      $('#fBtn').disabled=true;$('#fBtn').textContent='Sending...';
+      var r=await api({action:'sendOtp',purpose:'reset',userId:id});
+      $('#fBtn').disabled=false;$('#fok').textContent=r.msg||'OTP bhej diya.';
+    }else{fDemoOtp=genOtp();$('#fok').textContent='Demo OTP: '+fDemoOtp;}
+    fStep=2;$('#fotpBox').hidden=false;$('#fBtn').textContent='Change Password';return;
+  }
+  var otp=$('#fotp').value.trim(),pw=$('#fpw').value;
+  if(!otp||pw.length<6){$('#ferr').textContent='OTP aur naya password (min 6) dalein.';return}
+  if(API_URL){
+    var r2=await api({action:'resetPassword',userId:id,otp:otp,password:pw});
+    if(!r2.ok){$('#ferr').textContent=r2.msg||'Error';return}
+  }else{
+    if(otp!==fDemoOtp){$('#ferr').textContent='Galat OTP.';return}
+    var us=loadLocalUsers(),lid=id.toLowerCase(),f=us.find(function(x){return x.userId.toLowerCase()===lid||String(x.gmail).toLowerCase()===lid});
+    if(!f){$('#ferr').textContent='User nahi mila.';return}
+    f.password=pw;saveLocalUsers(us);
+  }
+  fReset();$('#ff').hidden=true;$('#lf').hidden=false;
+  $('#err').style.color='#15803D';$('#err').textContent='Password change ho gaya. Ab login karein.';
+});
+
+// Login (Password only)
+$('#lf').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var id=$('#uid').value.trim(),pw=$('#pw').value;
+  if(!id||!pw){$('#err').textContent='ID/Gmail aur Password dalein.';return}
+  $('#err').style.color='';$('#err').textContent='';
+  $('#loginBtn').disabled=true;$('#loginBtn').textContent='Checking...';
+  try{
+    var r=await api({action:'login',userId:id,password:pw});
+    if(r.ok){
+      var u=r.user;if(!u.name||!u.name.trim())u.name=u.userId||'Member';
+      $('#loginBtn').disabled=false;$('#loginBtn').textContent='Let me in';
+      startWelcome(u);return;
+    }
+    $('#err').textContent=r.msg||'Login failed.';
+    $('#lf').classList.remove('shake');void $('#lf').offsetWidth;$('#lf').classList.add('shake');
+  }catch(ex){$('#err').textContent='Server error. API_URL check karein.';}
+  $('#loginBtn').disabled=false;$('#loginBtn').textContent='Let me in';
+});
+
+// Register (Gmail OTP)
+var pendingRegPayload=null,pendingRegOtp='';
+function genOtp(){return String(Math.floor(100000+Math.random()*900000));}
+function resetRegOtp(){pendingRegPayload=null;pendingRegOtp='';$('#rotpBox').hidden=true;$('#rotpInput').value='';$('#rotpHint').textContent='';$('#regBtn').textContent='Send Gmail OTP & Register';}
+$('#rf').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var name=$('#rname').value.trim(),uid=$('#ruid').value.trim(),gmail=$('#rgmail').value.trim(),pw=$('#rpw').value;
+  $('#rerr').textContent='';$('#rok').textContent='';
+  if(!name||!uid||!gmail||pw.length<6){$('#rerr').textContent='Sab fields bharein (Password min 6 chars).';return}
+  if(!gmail.toLowerCase().includes('@gmail.com')){$('#rerr').textContent='Valid @gmail.com address dalein.';return}
+  if(pendingRegPayload){
+    var rcode=$('#rotpInput').value.trim();
+    if(!API_URL && rcode!==pendingRegOtp){$('#rerr').textContent='Galat Gmail OTP.';return}
+    $('#regBtn').disabled=true;$('#regBtn').textContent='Creating...';
+    var r=await api(Object.assign({action:'register',otp:rcode},pendingRegPayload));
+    if(r.ok){$('#rok').textContent=r.msg;$('#rf').reset();resetRegOtp();setTimeout(function(){$('#rf').hidden=true;$('#lf').hidden=false;$('#uid').value=uid;$('#err').textContent=''},1500);}
+    else{$('#rerr').textContent=r.msg;}
+    $('#regBtn').disabled=false;$('#regBtn').textContent='Send Gmail OTP & Register';return;
+  }
+  pendingRegPayload={name:name,userId:uid,gmail:gmail,password:pw};
+  $('#rotpBox').hidden=false;$('#rotpInput').value='';
+  if(API_URL){
+    $('#regBtn').disabled=true;$('#regBtn').textContent='Sending OTP...';
+    var so=await api({action:'sendOtp',purpose:'register',gmail:gmail});
+    $('#regBtn').disabled=false;$('#rotpHint').textContent=so.msg||('OTP sent to '+gmail);
+    $('#rok').textContent='Gmail inbox check karke OTP dalein.';$('#regBtn').textContent='Verify OTP & Create Account';return;
+  }
+  pendingRegOtp=genOtp();$('#rotpHint').textContent='Demo OTP: '+pendingRegOtp;$('#regBtn').textContent='Verify OTP & Create Account';
+});
+
+var SESS_KEY='pixl_session_v1',SESS_MS=9*3600*1000;
+function saveSession(u){try{localStorage.setItem(SESS_KEY,JSON.stringify({user:u,exp:u.exp||(Date.now()+SESS_MS)}))}catch(e){}}
+function clearSession(){try{localStorage.removeItem(SESS_KEY)}catch(e){}}
+function startWelcome(user,skipAnim){
+  currentUser=user;token=user.token||null;
+  if(!skipAnim)saveSession(user);
+  var dn=user.name||user.userId||'Member';
+  wrapLetters($('#welcomeName'),dn);wrapLetters($('#heroName'),dn);
+  $('#whoBadge').textContent=dn+(user.role==='admin'?' (Admin)':'');
+  $('#t3').hidden=(user.role!=='admin');
+  renderDashboard(user);
+  if(skipAnim){$('#login').hidden=true;$('#welcome').hidden=true;$('#app').hidden=false;show('dash');watch();return}
+  var w=$('#welcome'),cols=['#fff','#2A211A','#7C3AED','#19C8B9','#7ED957','#FF4D8D'];
+  document.querySelectorAll('.dot').forEach(function(d){d.remove()});
+  for(var i=0;i<26;i++){var d=document.createElement('i');d.className='dot';var a=Math.random()*6.283,r=140+Math.random()*320;d.style.setProperty('--x',Math.cos(a)*r+'px');d.style.setProperty('--y',Math.sin(a)*r+'px');d.style.background=cols[i%cols.length];d.style.animationDelay=(1.2+Math.random()*.5)+'s';w.appendChild(d);}
+  w.classList.remove('out');w.hidden=false;$('#login').hidden=true;
+  setTimeout(function(){w.classList.add('out');setTimeout(function(){w.hidden=true;$('#app').hidden=false;show('dash');window.scrollTo(0,0);watch();},650);},3200);
+}
+$('#out').addEventListener('click',function(){clearSession();currentUser=null;token=null;$('#app').hidden=true;$('#login').hidden=false;$('#pw').value='';$('#uid').value='';window.scrollTo(0,0);});
+
+function show(v){
+  document.querySelectorAll('.view').forEach(function(x){x.hidden=x.id!==v});
+  $('#t1').classList.toggle('sel',v==='dash');$('#t2').classList.toggle('sel',v==='upd');$('#t3').classList.toggle('sel',v==='adm');
+  window.scrollTo(0,0);
+  if(v==='dash'){watch();renderTeamBoard();}
+  if(v==='adm')loadUsers();
+}
+document.querySelectorAll('nav [data-v]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+
+function watch(){
+  var els=document.querySelectorAll('#dash .rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});
+  els.forEach(function(e){if(!e.classList.contains('in'))io.observe(e)});
+}
+
+// Leaderboard & Mini Progress
+function getUserPaymentsStore(){try{return JSON.parse(localStorage.getItem('pixl_user_payments_v1')||'{}')}catch(e){return {}}}
+function saveUserPaymentsStore(s){localStorage.setItem('pixl_user_payments_v1',JSON.stringify(s));}
+
+function computeUserCollections(users){
+  var tCfg=getTargetConfig(), store=getUserPaymentsStore();
+  var rows=(users||[]).map(function(u){
+    var key=(u.userId||u.gmail||'member').toLowerCase();
+    var localSum=(store[key]||[]).reduce(function(acc,r){return acc+(Number(r.amt)||0)},0);
+    var sum=(typeof u.collected==='number')?u.collected:localSum;
+    var tgt=(u.role==='admin')?tCfg.totalTarget:tCfg.memberTarget;
+    var pct=tgt>0?(sum/tgt)*100:0;
+    return {userId:u.userId,name:u.name||u.userId,role:u.role||'member',status:u.status||'active',collected:sum,target:tgt,pct:pct};
+  });
+  rows.sort(function(a,b){return b.collected-a.collected});
+  return rows;
+}
+function renderLeaderboard(rows,targetEl){
+  if(!targetEl)return;
+  if(!rows||!rows.length){targetEl.innerHTML='<div class="sub">No users/records yet.</div>';return;}
+  targetEl.innerHTML=rows.map(function(r,idx){
+    var ahead=r.pct>=100;
+    var label=ahead?'Ahead (Target Hit)':(r.pct>=60?'On Track':'Behind');
+    var cls=ahead?'A':(r.pct>=60?'P':'N');
+    return '<div class="lb-row">'+
+      '<div class="lb-rank '+(idx<3?'top':'')+'">#'+(idx+1)+'</div>'+
+      '<div class="lb-meta">'+
+        '<div class="lb-top"><span>'+String(r.name).replace(/[<>&"]/g,'')+' <span class="sub">('+String(r.userId).replace(/[<>&"]/g,'')+')</span></span><span class="pill '+cls+'">'+label+'</span></div>'+
+        '<div class="mini-bar" style="max-width:100%"><i style="width:'+Math.min(100,r.pct).toFixed(1)+'%"></i></div>'+
+        '<div class="lb-sub">'+r.pct.toFixed(1)+'% of '+inr(r.target)+'</div>'+
+      '</div>'+
+      '<div class="lb-amt">'+inr(r.collected)+'</div>'+
+    '</div>';
+  }).join('');
+}
+async function renderTeamBoard(){
+  var users=null;
+  if(API_URL){
+    if(!token)return;
+    try{var r=await api({action:'getBoard'});if(r&&r.ok){users=r.users;if(r.config)saveTargetConfig(r.config);}}catch(e){}
+    if(!users)return;
+  }else users=loadLocalUsers();
+  var board=computeUserCollections(users);
+  renderLeaderboard(board,$('#teamBoard'));
+  if($('#admBoard'))renderLeaderboard(board,$('#admBoard'));
+}
+
+async function loadUsers(){
+  var tb=$('#userRows'), tCfg=getTargetConfig();
+  $('#t_month').value=tCfg.monthLabel||'January 2027';
+  $('#t_total').value=tCfg.totalTarget||20000000;
+  $('#t_member').value=tCfg.memberTarget||2000000;
+  $('#activeTargetBadge').textContent='Member Target: '+inr(tCfg.memberTarget||2000000);
+  tb.innerHTML='<tr><td colspan="6" class="mut">Loading users...</td></tr>';
+  var r=await api({action:'getUsers'});
+  if(!r.ok){tb.innerHTML='<tr><td colspan="6" class="err">Failed to load users</td></tr>';return}
+  var list=r.users||[];
+  if(r.config){saveTargetConfig(r.config);tCfg=r.config;$('#t_month').value=tCfg.monthLabel;$('#t_total').value=tCfg.totalTarget;$('#t_member').value=tCfg.memberTarget;$('#activeTargetBadge').textContent='Member Target: '+inr(tCfg.memberTarget);}
+  var active=list.filter(function(u){return u.status==='active'}).length;
+  var admins=list.filter(function(u){return u.role==='admin'}).length;
+  var board=computeUserCollections(list);
+  renderLeaderboard(board,$('#admBoard'));
+  renderLeaderboard(board,$('#teamBoard'));
+  var mapById={};board.forEach(function(x){mapById[x.userId.toLowerCase()]=x});
+  $('#admStats').innerHTML=
+    '<div class="jc"><div class="k">Total Users</div><div class="v" style="color:var(--v)">'+list.length+'</div></div>'+
+    '<div class="jc"><div class="k">Active Members</div><div class="v" style="color:var(--l)">'+active+'</div></div>'+
+    '<div class="jc"><div class="k">Admins</div><div class="v" style="color:var(--o)">'+admins+'</div></div>'+
+    '<div class="jc"><div class="k">Member Target</div><div class="v" style="color:var(--t)">'+inr(tCfg.memberTarget)+'</div></div>';
+
+  tb.innerHTML=list.map(function(u){
+    var safe=function(s){return String(s||'').replace(/[<>&"]/g,'')};
+    var isSelf=currentUser && u.userId.toLowerCase()===currentUser.userId.toLowerCase();
+    var pInfo=mapById[u.userId.toLowerCase()]||{pct:0,collected:0};
+    return '<tr>'+
+      '<td><strong>'+safe(u.userId)+'</strong></td>'+
+      '<td><div class="user-cell"><span>'+safe(u.name)+'</span><div class="mini-bar"><i style="width:'+Math.min(100,pInfo.pct).toFixed(1)+'%"></i></div><span class="sub">'+pInfo.pct.toFixed(0)+'% ('+inr(pInfo.collected)+')</span></div></td>'+
+      '<td>'+safe(u.gmail)+'</td>'+
+      '<td><span class="pill '+(u.role==='admin'?'P':'O')+'">'+safe(u.role)+'</span></td>'+
+      '<td><span class="pill '+(u.status==='active'?'A':'N')+'">'+safe(u.status)+'</span></td>'+
+      '<td><div class="row" style="gap:6px">'+
+        '<button class="jb y sm" type="button" data-edit="'+safe(u.userId)+'" data-name="'+safe(u.name)+'" data-gmail="'+safe(u.gmail)+'" data-role="'+safe(u.role)+'">Edit</button>'+
+        (!isSelf?'<button class="jb t sm" type="button" data-toggle="'+safe(u.userId)+'" data-status="'+(u.status==='active'?'blocked':'active')+'">'+(u.status==='active'?'Block':'Unblock')+'</button>':'')+
+        (!isSelf?'<button class="jb p sm" type="button" data-del="'+safe(u.userId)+'">Remove</button>':'')+
+      '</div></td>'+
+    '</tr>';
+  }).join('');
+
+  tb.querySelectorAll('[data-edit]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      editingId=btn.dataset.edit;$('#admFormTitle').textContent='Edit User: '+editingId;
+      $('#a_uid').value=editingId;$('#a_uid').disabled=true;$('#a_name').value=btn.dataset.name;
+      $('#a_gmail').value=btn.dataset.gmail;$('#a_pw').value='';$('#a_pw').placeholder='Leave blank to keep same';
+      $('#a_role').value=btn.dataset.role;$('#admSaveBtn').textContent='Save Changes';$('#admCancelBtn').hidden=false;$('#admMsg').textContent='';
+    });
+  });
+  tb.querySelectorAll('[data-toggle]').forEach(function(btn){
+    btn.addEventListener('click',async function(){await api({action:'updateUser',userId:btn.dataset.toggle,status:btn.dataset.status});loadUsers();});
+  });
+  tb.querySelectorAll('[data-del]').forEach(function(btn){
+    btn.addEventListener('click',async function(){if(!confirm('Remove user '+btn.dataset.del+'?'))return;await api({action:'deleteUser',userId:btn.dataset.del});loadUsers();});
+  });
+}
+
+function resetAdmForm(){editingId=null;$('#admFormTitle').textContent='Add New Team Member';$('#af').reset();$('#a_uid').disabled=false;$('#a_pw').placeholder='Set password';$('#admSaveBtn').textContent='Add User';$('#admCancelBtn').hidden=true;}
+$('#admCancelBtn').addEventListener('click',resetAdmForm);
+$('#refreshUsers').addEventListener('click',loadUsers);
+
+$('#tf').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var monthLabel=($('#t_month').value||'January 2027').trim();
+  var totalTarget=Number($('#t_total').value)||20000000;
+  var memberTarget=Number($('#t_member').value)||2000000;
+  var cfg={monthLabel:monthLabel,totalTarget:totalTarget,memberTarget:memberTarget};
+  if(API_URL){
+    var tr=await api({action:'setMonthTarget',monthLabel:monthLabel,totalTarget:totalTarget,memberTarget:memberTarget});
+    $('#targetMsg').textContent=tr.msg||'Error';if(!tr.ok)return;
+  }else{$('#targetMsg').textContent='Target saved ('+monthLabel+').';}
+  saveTargetConfig(cfg);
+  $('#activeTargetBadge').textContent='Member Target: '+inr(memberTarget);
+  loadUsers();renderDashboard(currentUser);
+});
+
+$('#af').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var uid=$('#a_uid').value.trim(),name=$('#a_name').value.trim(),gmail=$('#a_gmail').value.trim(),pw=$('#a_pw').value,role=$('#a_role').value;
+  var msg=$('#admMsg');msg.className='err';msg.textContent='';
+  if(!uid||!name||!gmail){msg.textContent='User ID, Name aur Gmail zaroori hai.';return}
+  if(!editingId&&!pw){msg.textContent='Naye user ke liye Password zaroori hai.';return}
+  var r=editingId?await api({action:'updateUser',userId:editingId,name:name,gmail:gmail,password:pw||undefined,role:role}):await api({action:'addUser',userId:uid,name:name,gmail:gmail,password:pw,role:role});
+  if(r.ok){msg.className='ok';msg.textContent=r.msg;resetAdmForm();loadUsers();}else{msg.textContent=r.msg||'Error';}
+});
+
+// Dashboard data
+function getDatasetForUser(user){
+  var tCfg=getTargetConfig();
+  var isAdmin=!user||(user.userId||'').toLowerCase()==='admin';
+  var key=(user&&(user.userId||user.gmail)||'admin').toLowerCase();
+  var custom=(getUserPaymentsStore()[key])||[];
+  var days={},coll=0,payCount=0,fcAmt=0,fcCount=0,lcAmt=0,lcCount=0,ppAmt=0,biggest=0,latest=[];
+  custom.forEach(function(r){
+    var dNum=parseInt((r.date||'').split('-')[2],10)||1;
+    if(!days[dNum])days[dNum]=[0,0];
+    days[dNum][0]+=1;days[dNum][1]+=Number(r.amt)||0;
+    coll+=Number(r.amt)||0;payCount+=1;
+    if(r.type==='FC'){fcAmt+=Number(r.amt)||0;fcCount+=1;}else if(r.type==='LC'){lcAmt+=Number(r.amt)||0;lcCount+=1;}else{ppAmt+=Number(r.amt)||0;}
+    if(Number(r.amt)>biggest)biggest=Number(r.amt);
+    var idStr=String(r.id||'XX');
+    latest.push([idStr.slice(0,2)+'•••'+idStr.slice(-2),r.type||'LC',Number(r.amt)||0]);
+  });
+  return {
+    label:(tCfg.monthLabel||'January 2027')+' · '+(user?user.name||user.userId:'Team')+' ('+payCount+' entries)',
+    data:{total:isAdmin?tCfg.totalTarget:tCfg.memberTarget,off:[],last:31,days:days,fcAmt:fcAmt,fcCount:fcCount,lcAmt:lcAmt,lcCount:lcCount,ppAmt:ppAmt,biggest:biggest,latest:latest.slice(-6).reverse()}
+  };
+}
+function renderDashboard(user){
+  renderTeamBoard();
+  if(API_URL){
+    if(!token)return;
+    api({action:'getDashboard'}).then(function(r){if(r&&r.ok)drawDashboard(r.pack);else $('#dashSub').textContent=(r&&r.msg)||'Dashboard load nahi hua.';}).catch(function(){$('#dashSub').textContent='Server error.'});
+    return;
+  }
+  drawDashboard(getDatasetForUser(user));
+}
+function drawDashboard(pack){
+  var cfg=pack.data,TOTAL=cfg.total||1,OFF=cfg.off||[],TGT=TOTAL/Math.max(1,31-OFF.length),D=cfg.days||{},LAST=cfg.last||31;
+  $('#dashSub').textContent=pack.label;
+  var coll=0,best=0,bestD=0,wd=0,wdLeft=0,payCount=0;
+  for(var d=1;d<=31;d++){var off=OFF.indexOf(d)>=0;if(!off&&d<=LAST)wd++;if(!off&&d>LAST)wdLeft++;if(D[d]){coll+=D[d][1];payCount+=D[d][0];if(D[d][1]>best){best=D[d][1];bestD=d}}}
+  var exp=TGT*wd,diff=coll-exp,need=wdLeft?(TOTAL-coll)/wdLeft:0;
+  $('#kpis').innerHTML=
+    '<div class="jc"><div class="k">Collected</div><div class="v" style="color:var(--o)">'+inr(coll)+'</div><div class="k">'+(coll/TOTAL*100).toFixed(1)+'% of target</div></div>'+
+    '<div class="jc"><div class="k">Monthly target</div><div class="v" style="color:var(--v)">'+inr(TOTAL)+'</div><div class="bar"><i style="width:'+Math.min(100,coll/TOTAL*100)+'%"></i></div></div>'+
+    '<div class="jc"><div class="k">Ahead or behind</div><div class="v" style="color:'+(diff<0?'var(--p)':'var(--t)')+'">'+(diff<0?'−':'+')+inr(Math.abs(diff))+'</div><span class="pill '+(diff<0?'N':'A')+'">'+(diff<0?'Behind':'Ahead')+'</span></div>'+
+    '<div class="jc"><div class="k">Needed per day</div><div class="v" style="color:var(--t)">'+(need/100000).toFixed(2)+' lakh</div><div class="k">'+wdLeft+' working days left</div></div>'+
+    '<div class="jc"><div class="k">Payments</div><div class="v" style="color:var(--p)">'+payCount+'</div><div class="k">till '+LAST+'</div></div>'+
+    '<div class="jc"><div class="k">Best day</div><div class="v" style="color:var(--l)">'+inr(best)+'</div><div class="k">'+(bestD?'Day '+bestD:'No entries yet')+'</div></div>';
+  var ch='',lb='',rows='';
+  for(var d=1;d<=LAST;d++){var off=OFF.indexOf(d)>=0,x=D[d],p=x?x[1]/TGT*100:0,h=x?Math.max(6,Math.min(100,x[1]/(TGT*1.68)*100)):4,c=off?'#D9D0C3':p>=100?'var(--l)':p>=75?'var(--y)':p>=50?'var(--o)':'var(--p)';
+  ch+='<div title="Day '+d+': '+(x?inr(x[1]):'no data')+'" style="height:'+h+'%;background:'+c+'"></div>';lb+='<span>'+d+'</span>';
+  var st=off?['O','Off day']:!x?['N','No data']:p>=100?['A','Achieved']:['P','Pending'];
+  rows+='<tr><td>Day '+d+'</td><td>'+(x?x[0]:'–')+'</td><td>'+(x?inr(x[1]):'–')+'</td><td>'+(x?p.toFixed(1)+'%':'–')+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td></tr>'}
+  $('#chart').innerHTML=ch;$('#lab').innerHTML=lb;$('#days').innerHTML=rows;
+  var W=[[1,6],[7,13],[14,20],[21,27],[28,31]],wk='';
+  W.forEach(function(r,i){var t=0,c=0;for(var d=r[0];d<=r[1];d++){if(OFF.indexOf(d)<0)t+=TGT;if(D[d])c+=D[d][1]}var p=t?c/t*100:0;
+  wk+='<div><strong>Week '+(i+1)+'</strong><small>Days '+r[0]+' to '+r[1]+'</small></div><div><div class="bar" style="margin:0"><i style="width:'+Math.min(100,p)+'%"></i></div><small class="mut">'+inr(c)+' of '+inr(t)+' · '+p.toFixed(0)+'%</small></div>'});
+  $('#wk').innerHTML=wk;
+  var FCa=cfg.fcAmt||0,FCn=cfg.fcCount||0,LCa=cfg.lcAmt||0,LCn=cfg.lcCount||0,PPa=cfg.ppAmt||0,denom=FCa+LCa+PPa,sh=denom?(FCa/denom*100):0,cntTot=FCn+LCn+(PPa>0?1:0);
+  $('#mix').innerHTML='<div class="jc"><div class="k">FC payments</div><div class="v" style="color:var(--v)">'+inr(FCa)+'</div><div class="k">'+FCn+' payments · '+sh.toFixed(1)+'%</div></div><div class="jc"><div class="k">LC payments</div><div class="v" style="color:var(--t)">'+inr(LCa)+'</div><div class="k">'+LCn+' payments</div></div><div class="jc"><div class="k">Average payment</div><div class="v" style="color:var(--o)">'+inr(cntTot?denom/cntTot:0)+'</div><div class="k">Biggest '+inr(cfg.biggest||0)+'</div></div>';
+  var L=cfg.latest&&cfg.latest.length?cfg.latest:[['–––','–',0]];
+  $('#last').innerHTML=L.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+(r[2]?inr(r[2]):'No payments yet')+'</td><td>Day '+LAST+'</td></tr>'}).join('');
+}
+if(!API_URL)renderDashboard(null);
+
+// Parser & Save
+var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function iso(y,m,d){return y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2)}
+function defYear(mo){var n=new Date(),y=n.getFullYear(),cm=n.getMonth()+1;return mo>cm+1?y-1:y}
+function parse(text){
+  var H=/^\s*\[([^\]]*)\][^:]*:\s*Application\s*-\s*([A-Za-z0-9]+)/,H2=/^\s*Application\s*-\s*([A-Za-z0-9]+)/,TS=/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/,EM=/^\[[^\]]*\]\s*(?:[^:\]]*:)?\s*$/,DU=/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/,AM=/^(\d[\d,]*(?:\.\d+)?)\s*(LC|FC|PP)\b/i;
+  var bl=[],cur=null;
+  text.split(/\r?\n/).forEach(function(raw){var ln=raw.trim().replace(/^>\s*/,''),m=H.exec(ln),m2=m?null:H2.exec(ln);
+    if(m){var t=TS.exec(m[1]);if(!t){cur=null;return}var y=t[3]?+t[3]:defYear(+t[2]);if(y<100)y+=2000;cur={ts:iso(y,+t[2],+t[1]),id:m[2],l:[]};bl.push(cur)}
+    else if(m2){if(!bl.length)return;cur={ts:bl[bl.length-1].ts,id:m2[1],l:[]};bl.push(cur)}
+    else if(EM.test(ln)){}else if(cur&&ln)cur.l.push(ln)});
+  var out=[];bl.forEach(function(b){var nm=[],du=null,am=null,ty='';b.l.forEach(function(ln){if(am!==null&&du)return;var a=AM.exec(ln),d=DU.exec(ln);
+    if(a&&am===null){am=parseFloat(a[1].replace(/,/g,''));ty=a[2].toUpperCase()}else if(d&&!du&&MON[d[2].slice(0,3).toLowerCase()]){du=iso(+d[3],MON[d[2].slice(0,3).toLowerCase()],+d[1])}else nm.push(ln)});
+    if(am!==null&&du)out.push({ts:b.ts,id:b.id,amt:am,name:nm.join(' ').replace(/\s+/g,' '),due:du,type:ty})});
+  return out;
+}
+var rowsOut=[],lastDate='';
+$('#rd').addEventListener('click',function(){
+  var all=parse($('#msgs').value),res=$('#res');
+  if(!all.length){res.hidden=false;$('#sum').innerHTML='';$('#pv').innerHTML='';$('#tsv').value='';$('#flags').textContent='No payments found.';return}
+  var cnt={},pay=$('#pd').value;all.forEach(function(e){cnt[e.ts]=(cnt[e.ts]||0)+1});
+  if(!pay)pay=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];
+  lastDate=pay;
+  var rows=all.filter(function(e){return e.ts===pay}),carry=all.length-rows.length,seen={},rep=[],tot=0,fc=0,lc=0;
+  rows.forEach(function(e){var k=e.id+'|'+e.amt;e.rep=!!seen[k];if(e.rep)rep.push(e);seen[k]=1;tot+=e.amt;if(e.type==='FC')fc++;if(e.type==='LC')lc++});
+  rowsOut=rows;
+  $('#sum').innerHTML='<div class="jc"><div class="k">Payments</div><div class="v" style="color:var(--o)">'+rows.length+'</div></div><div class="jc"><div class="k">Total</div><div class="v" style="color:var(--p)">'+inr(tot)+'</div></div><div class="jc"><div class="k">FC / LC</div><div class="v" style="color:var(--t)">'+fc+' / '+lc+'</div></div><div class="jc"><div class="k">Repeats</div><div class="v" style="color:var(--v)">'+rep.length+'</div></div>';
+  $('#flags').innerHTML='Date used: <strong>'+pay+'</strong>.'+(carry?' '+carry+' message(s) left out.':'')+(rep.length?' Repeats: '+rep.map(function(e){return e.id}).join(', ')+'.':' No repeats.');
+  $('#pv').innerHTML=rows.map(function(e){return '<tr class="'+(e.rep?'rep':'')+'"><td>'+pay+'</td><td>'+e.id+'</td><td>'+inr(e.amt)+'</td><td>'+e.name.replace(/[<>&]/g,'')+'</td><td>'+e.type+'</td></tr>'}).join('');
+  $('#tsv').value=rows.map(function(e){return [pay,e.id,e.amt,e.name,e.due,e.type].join('\t')}).join('\n');
+  $('#st').textContent='';res.hidden=false;
+});
+
+$('#saveSheet').addEventListener('click',async function(){
+  if(!rowsOut.length)return;
+  $('#st').textContent='Saving to Google Sheet...';
+  var payload=rowsOut.map(function(e){return {date:lastDate,id:e.id,amt:e.amt,name:e.name,due:e.due,type:e.type,addedBy:currentUser?currentUser.name:'Unknown'}});
+  if(currentUser&&!API_URL){
+    var store=getUserPaymentsStore(),key=(currentUser.userId||currentUser.gmail||'member').toLowerCase();
+    store[key]=(store[key]||[]).concat(payload);saveUserPaymentsStore(store);
+  }
+  var r=await api({action:'savePayments',rows:payload});
+  $('#st').textContent=r.msg||'Done';
+  if(!API_URL||(r&&r.ok))renderDashboard(currentUser);
+});
+
+$('#cl').addEventListener('click',function(){$('#msgs').value='';$('#res').hidden=true;$('#st').textContent=''});
+$('#cp').addEventListener('click',function(){var t=$('#tsv');t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){$('#st').textContent='Copied.'});return}
+$('#st').textContent=ok?'Copied.':'Select and copy.';});
+
+(function(){
+  try{
+    var raw=localStorage.getItem(SESS_KEY);if(!raw)return;
+    var s=JSON.parse(raw);if(!s||!s.user||s.exp<Date.now()){clearSession();return}
+    startWelcome(s.user,true);
+  }catch(e){clearSession()}
+})();
+
+document.querySelectorAll('input[type=password]').forEach(function(inp){
+  var w=document.createElement('span');w.className='pwwrap';
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  var b=document.createElement('button');b.type='button';b.className='pweye';b.textContent='Show';
+  b.addEventListener('click',function(){var show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'Hide':'Show'});
+  w.appendChild(b);
+});
+})();
+</script>
+</body>
+</html>
